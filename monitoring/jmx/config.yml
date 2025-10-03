@@ -1,0 +1,73 @@
+startDelaySeconds: 0
+username: 
+password: 
+ssl: false
+lowercaseOutputName: false
+lowercaseOutputLabelNames: false
+rules:
+  # Kafka Broker metrics
+  - pattern: kafka.server<type=BrokerTopicMetrics, name=MessagesInPerSec, topic=(.+)><>Count
+    name: kafka_broker_topic_messages_in_per_sec
+    labels:
+      topic: "$1"
+    type: COUNTER
+    help: "Number of messages in per second for topic"
+
+  - pattern: kafka.server<type=BrokerTopicMetrics, name=BytesInPerSec, topic=(.+)><>Count
+    name: kafka_broker_topic_bytes_in_per_sec
+    labels:
+      topic: "$1"
+    type: COUNTER
+    help: "Number of bytes in per second for topic"
+
+  - pattern: kafka.server<type=BrokerTopicMetrics, name=BytesOutPerSec, topic=(.+)><>Count
+    name: kafka_broker_topic_bytes_out_per_sec
+    labels:
+      topic: "$1"
+    type: COUNTER
+    help: "Number of bytes out per second for topic"
+
+  # Consumer metrics
+  - pattern: kafka.consumer<type=consumer-fetch-manager-metrics, client-id=(.+)><>records-lag
+    name: kafka_consumer_lag
+    labels:
+      client_id: "$1"
+    type: GAUGE
+    help: "Consumer lag"
+
+  # Producer metrics
+  - pattern: kafka.producer<type=producer-metrics, client-id=(.+)><>record-send-rate
+    name: kafka_producer_record_send_rate
+    labels:
+      client_id: "$1"
+    type: GAUGE
+    help: "Producer record send rate"
+
+  # General Kafka metrics
+  - pattern: kafka.server<type=ReplicaManager, name=(.+)><>Value
+    name: kafka_replica_manager_$1
+    type: GAUGE
+    help: "Kafka replica manager metric $1"
+
+  - pattern: kafka.server<type=BrokerTopicMetrics, name=(.+)><>Value
+    name: kafka_broker_topic_$1
+    type: GAUGE
+    help: "Kafka broker topic metric $1"
+
+  # JVM metrics
+  - pattern: java.lang<type=Memory><HeapMemoryUsage>used
+    name: jvm_memory_heap_used
+    type: GAUGE
+    help: "JVM heap memory used"
+
+  - pattern: java.lang<type=GarbageCollector, name=(.+)><>CollectionCount
+    name: jvm_gc_collection_count
+    labels:
+      gc: "$1"
+    type: COUNTER
+    help: "JVM garbage collection count"
+
+  # Catch-all for other metrics
+  - pattern: ".*"
+    type: GAUGE
+    name: "kafka_$1"

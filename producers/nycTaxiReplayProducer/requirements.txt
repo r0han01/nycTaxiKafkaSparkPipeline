@@ -1,0 +1,19 @@
+# NYC Taxi Streaming Pipeline - Producer Dependencies
+# Core streaming and data processing
+kafka-python
+pandas
+pyarrow
+fastparquet
+
+# Data validation and schema
+jsonschema
+pydantic
+
+# Utilities
+python-dotenv
+click
+tqdm
+
+# Monitoring and logging
+structlog
+prometheus-client

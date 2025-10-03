@@ -1,0 +1,28 @@
+# NYC Taxi Streaming Pipeline - All Dependencies
+# Core streaming and data processing
+kafka-python
+pandas
+pyarrow
+fastparquet
+pyspark
+findspark
+
+# Data validation and schema
+jsonschema
+pydantic
+
+# Utilities
+python-dotenv
+click
+tqdm
+requests
+psutil
+
+# Monitoring and logging
+structlog
+prometheus-client
+
+# Development (optional)
+jupyter
+notebook
+ipython

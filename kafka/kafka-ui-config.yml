@@ -1,0 +1,6 @@
+kafka:
+  clusters:
+    - name: nycTaxiCluster
+      bootstrapServers: kafka:9092
+      properties:
+        security.protocol: PLAINTEXT

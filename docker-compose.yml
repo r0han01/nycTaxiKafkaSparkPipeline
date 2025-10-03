@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  # Main application container
+  nyc-taxi-pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: nyc-taxi-pipeline
+    ports:
+      - "8080:8080"
+      - "8081:8081" 
+      - "8082:8082"
+      - "8888:8888"  # Jupyter notebook
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./checkpoints:/app/checkpoints
+      - ./results:/app/results
+      - ./config:/app/config
+    environment:
+      - PYTHONPATH=/app
+      - SPARK_HOME=/opt/spark
+      - JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+    networks:
+      - nyc-taxi-network
+    depends_on:
+      - kafka
+      - prometheus
+      - grafana
+    command: ["sleep", "infinity"]  # Keep container running
+
+  # Kafka infrastructure
+  kafka:
+    extends:
+      file: kafka/docker-compose.yml
+      service: kafka
+    networks:
+      - nyc-taxi-network
+
+  zookeeper:
+    extends:
+      file: kafka/docker-compose.yml
+      service: zookeeper
+    networks:
+      - nyc-taxi-network
+
+  # Monitoring infrastructure
+  prometheus:
+    extends:
+      file: monitoring/docker-compose.monitoring.yml
+      service: prometheus
+    networks:
+      - nyc-taxi-network
+
+  grafana:
+    extends:
+      file: monitoring/docker-compose.monitoring.yml
+      service: grafana
+    networks:
+      - nyc-taxi-network
+
+  node-exporter:
+    extends:
+      file: monitoring/docker-compose.monitoring.yml
+      service: node-exporter
+    networks:
+      - nyc-taxi-network
+
+  # Development container (optional)
+  nyc-taxi-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    container_name: nyc-taxi-dev
+    ports:
+      - "8889:8888"  # Jupyter notebook
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./checkpoints:/app/checkpoints
+      - ./results:/app/results
+      - ./config:/app/config
+      - .:/app  # Mount source code for development
+    environment:
+      - PYTHONPATH=/app
+      - SPARK_HOME=/opt/spark
+      - JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+    networks:
+      - nyc-taxi-network
+    profiles:
+      - dev
+
+networks:
+  nyc-taxi-network:
+    driver: bridge
+
+volumes:
+  kafka_data:
+  zookeeper_data:
+  prometheus_data:
+  grafana_data:
